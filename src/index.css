@@ -1,0 +1,441 @@
+@import "ag-grid-community/styles/ag-grid.css";
+@import "ag-grid-community/styles/ag-theme-quartz.css";
+@import "allotment/dist/style.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base Root */
+:root {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #020617;
+  color: #f8fafc;
+}
+
+html.light body {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* Custom scrollbars */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+html.light .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+html.light .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ========================================================================= */
+/* COMPREHENSIVE LIGHT THEME OVERRIDES FOR THE ENTIRE APPLICATION            */
+/* ========================================================================= */
+
+html.light {
+  color-scheme: light;
+}
+
+html.light body,
+html.light .bg-\[\#020617\],
+html.light .bg-slate-950,
+html.light main.bg-slate-950 {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+html.light header.bg-slate-950,
+html.light header.bg-slate-900,
+html.light aside.bg-slate-950\/95,
+html.light aside.bg-slate-950,
+html.light .bg-slate-900,
+html.light .bg-slate-900\/90,
+html.light .bg-slate-900\/80,
+html.light .bg-slate-950\/90,
+html.light .bg-slate-950\/80,
+html.light .bg-slate-950\/60,
+html.light .bg-slate-950\/50,
+html.light .bg-slate-900\/40 {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Modals & Dialogs in Light Mode */
+html.light .bg-slate-900.border-slate-800,
+html.light .bg-slate-900.border,
+html.light .bg-slate-900 {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Inputs, Selects & Textareas in Light Mode */
+html.light input,
+html.light select,
+html.light textarea {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+html.light .bg-slate-950 input,
+html.light .bg-slate-900 input,
+html.light .bg-slate-950 select,
+html.light .bg-slate-900 select {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+/* Borders in Light Mode */
+html.light .border-slate-800,
+html.light .border-slate-800\/80,
+html.light .border-slate-800\/60,
+html.light .border-slate-800\/40,
+html.light .border-slate-700,
+html.light .border-slate-700\/80,
+html.light .border-slate-700\/60,
+html.light .border-slate-900 {
+  border-color: #e2e8f0 !important;
+}
+
+/* Typography in Light Mode */
+html.light .text-slate-100,
+html.light .text-slate-200 {
+  color: #0f172a !important;
+}
+
+html.light .text-slate-300,
+html.light .text-slate-400 {
+  color: #334155 !important;
+}
+
+html.light .text-slate-500,
+html.light .text-slate-600 {
+  color: #64748b !important;
+}
+
+/* Buttons in Light Mode */
+html.light button.bg-slate-800,
+html.light .bg-slate-800 {
+  background-color: #f1f5f9 !important;
+  color: #1e293b !important;
+  border-color: #cbd5e1 !important;
+}
+
+html.light button.bg-slate-800:hover,
+html.light .bg-slate-800:hover {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+/* Badges, Tags & Key Labels in Light Mode (High Contrast Fix) */
+html.light .text-amber-200,
+html.light .text-amber-300,
+html.light .text-amber-400 {
+  color: #b45309 !important; /* Rich amber 700 */
+}
+
+html.light .text-blue-200,
+html.light .text-blue-300,
+html.light .text-blue-400 {
+  color: #1d4ed8 !important; /* Rich blue 700 */
+}
+
+html.light .text-emerald-200,
+html.light .text-emerald-300,
+html.light .text-emerald-400 {
+  color: #047857 !important; /* Rich emerald 700 */
+}
+
+html.light .text-rose-200,
+html.light .text-rose-300,
+html.light .text-rose-400 {
+  color: #be123c !important; /* Rich rose 700 */
+}
+
+html.light .text-orange-200,
+html.light .text-orange-300,
+html.light .text-orange-400 {
+  color: #c2410c !important; /* Rich orange 700 */
+}
+
+html.light .text-sky-200,
+html.light .text-sky-300,
+html.light .text-sky-400 {
+  color: #0369a1 !important; /* Rich sky 700 */
+}
+
+html.light .text-indigo-200,
+html.light .text-indigo-300,
+html.light .text-indigo-400 {
+  color: #4338ca !important; /* Rich indigo 700 */
+}
+
+/* Badge Backgrounds in Light Mode */
+html.light .bg-amber-500\/10,
+html.light .bg-amber-950\/40,
+html.light .bg-amber-950\/50 {
+  background-color: #fef3c7 !important; /* Amber 100 */
+}
+
+html.light .bg-emerald-500\/20,
+html.light .bg-emerald-950\/40,
+html.light .bg-emerald-950\/50 {
+  background-color: #d1fae5 !important; /* Emerald 100 */
+}
+
+html.light .bg-rose-500\/20,
+html.light .bg-rose-950\/20,
+html.light .bg-rose-950\/40,
+html.light .bg-rose-950\/50 {
+  background-color: #ffe4e6 !important; /* Rose 100 */
+}
+
+html.light .bg-indigo-950\/60,
+html.light .bg-indigo-950\/40 {
+  background-color: #e0e7ff !important; /* Indigo 100 */
+}
+
+html.light .border-amber-500\/40,
+html.light .border-amber-500\/30 {
+  border-color: #f59e0b !important;
+}
+
+html.light .border-emerald-800,
+html.light .border-emerald-800\/50 {
+  border-color: #6ee7b7 !important;
+}
+
+html.light .border-rose-800,
+html.light .border-rose-800\/50,
+html.light .border-rose-900\/40 {
+  border-color: #fca5a5 !important;
+}
+
+html.light .border-indigo-800\/80 {
+  border-color: #a5b4fc !important;
+}
+
+/* Code Pills in Light Mode */
+html.light code,
+html.light .font-mono {
+  color: #1e293b;
+}
+
+html.light code.bg-slate-950 {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* ========================================================================= */
+/* AG GRID DARK THEME OVERRIDES                                              */
+/* ========================================================================= */
+
+.ag-theme-quartz-dark {
+  --ag-background-color: #020617 !important;
+  --ag-header-background-color: #0f172a !important;
+  --ag-odd-row-background-color: #020617 !important;
+  --ag-even-row-background-color: #050b1a !important;
+  --ag-border-color: #1e293b !important;
+  --ag-row-border-color: #1e293b !important;
+  --ag-row-hover-color: #1e293b !important;
+  --ag-selected-row-background-color: #172554 !important;
+  --ag-foreground-color: #f8fafc !important;
+  --ag-secondary-foreground-color: #94a3b8 !important;
+  --ag-header-foreground-color: #cbd5e1 !important;
+  --ag-font-size: 12px;
+  --ag-font-family: inherit;
+  --ag-checkbox-checked-color: #f59e0b !important;
+  --ag-checkbox-background-color: #0f172a !important;
+  --ag-checkbox-border-color: #475569 !important;
+  --ag-control-panel-background-color: #020617 !important;
+}
+
+.ag-theme-quartz-dark .ag-root,
+.ag-theme-quartz-dark .ag-root-wrapper,
+.ag-theme-quartz-dark .ag-body-viewport,
+.ag-theme-quartz-dark .ag-body,
+.ag-theme-quartz-dark .ag-pinned-left-cols-container,
+.ag-theme-quartz-dark .ag-center-cols-container,
+.ag-theme-quartz-dark .ag-center-cols-viewport,
+.ag-theme-quartz-dark .ag-row {
+  background-color: #020617 !important;
+  color: #f8fafc !important;
+  border-color: #1e293b !important;
+}
+
+.ag-theme-quartz-dark .ag-row-even {
+  background-color: #040917 !important;
+}
+
+.ag-theme-quartz-dark .ag-row-hover {
+  background-color: #1e293b !important;
+}
+
+/* Dark Mode Selected Row */
+.ag-theme-quartz-dark .ag-row.ag-row-selected,
+.ag-theme-quartz-dark .ag-row-selected,
+.ag-theme-quartz-dark .ag-pinned-left-cols-container .ag-row-selected,
+.ag-theme-quartz-dark .ag-center-cols-container .ag-row-selected {
+  background-color: #172554 !important;
+  color: #ffffff !important;
+}
+
+.ag-theme-quartz-dark .ag-row.ag-row-selected::before,
+.ag-theme-quartz-dark .ag-row-selected::before {
+  background-color: transparent !important;
+  opacity: 0 !important;
+}
+
+.ag-theme-quartz-dark .ag-row.ag-row-selected .ag-cell,
+.ag-theme-quartz-dark .ag-row-selected .ag-cell,
+.ag-theme-quartz-dark .ag-row.ag-row-selected .ag-cell-value,
+.ag-theme-quartz-dark .ag-row.ag-row-selected span {
+  background-color: transparent !important;
+  color: #ffffff !important;
+}
+
+.ag-theme-quartz-dark .ag-header {
+  background-color: #0f172a !important;
+  border-bottom: 1px solid #1e293b !important;
+}
+
+.ag-theme-quartz-dark .ag-header-row {
+  background-color: #0f172a !important;
+}
+
+.ag-theme-quartz-dark .ag-header-cell {
+  background-color: #0f172a !important;
+  border-right: 1px solid #1e293b !important;
+  color: #cbd5e1 !important;
+}
+
+.ag-theme-quartz-dark .ag-cell {
+  background-color: transparent !important;
+  border-right: 1px solid #0f172a !important;
+  color: #e2e8f0 !important;
+  display: flex;
+  align-items: center;
+}
+
+/* ========================================================================= */
+/* AG GRID LIGHT THEME OVERRIDES                                             */
+/* ========================================================================= */
+
+.ag-theme-quartz {
+  --ag-background-color: #ffffff !important;
+  --ag-header-background-color: #f8fafc !important;
+  --ag-odd-row-background-color: #ffffff !important;
+  --ag-even-row-background-color: #f8fafc !important;
+  --ag-border-color: #e2e8f0 !important;
+  --ag-row-border-color: #e2e8f0 !important;
+  --ag-row-hover-color: #f1f5f9 !important;
+  --ag-selected-row-background-color: #fef3c7 !important;
+  --ag-foreground-color: #0f172a !important;
+  --ag-secondary-foreground-color: #475569 !important;
+  --ag-header-foreground-color: #334155 !important;
+  --ag-font-size: 12px;
+  --ag-font-family: inherit;
+  --ag-checkbox-checked-color: #d97706 !important;
+  --ag-checkbox-background-color: #ffffff !important;
+  --ag-checkbox-border-color: #94a3b8 !important;
+}
+
+.ag-theme-quartz .ag-root,
+.ag-theme-quartz .ag-root-wrapper,
+.ag-theme-quartz .ag-body-viewport,
+.ag-theme-quartz .ag-body,
+.ag-theme-quartz .ag-pinned-left-cols-container,
+.ag-theme-quartz .ag-center-cols-container,
+.ag-theme-quartz .ag-center-cols-viewport,
+.ag-theme-quartz .ag-row {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+
+.ag-theme-quartz .ag-row-even {
+  background-color: #f8fafc !important;
+}
+
+.ag-theme-quartz .ag-row-hover {
+  background-color: #f1f5f9 !important;
+}
+
+/* Light Mode Selected Row - Warm Amber with Dark Brown text */
+.ag-theme-quartz .ag-row.ag-row-selected,
+.ag-theme-quartz .ag-row-selected,
+.ag-theme-quartz .ag-pinned-left-cols-container .ag-row-selected,
+.ag-theme-quartz .ag-center-cols-container .ag-row-selected {
+  background-color: #fef3c7 !important;
+  color: #78350f !important;
+}
+
+.ag-theme-quartz .ag-row.ag-row-selected::before,
+.ag-theme-quartz .ag-row-selected::before {
+  background-color: transparent !important;
+  opacity: 0 !important;
+}
+
+.ag-theme-quartz .ag-row.ag-row-selected .ag-cell,
+.ag-theme-quartz .ag-row-selected .ag-cell,
+.ag-theme-quartz .ag-row.ag-row-selected .ag-cell-value,
+.ag-theme-quartz .ag-row.ag-row-selected span {
+  background-color: transparent !important;
+  color: #78350f !important;
+}
+
+.ag-theme-quartz .ag-header {
+  background-color: #f1f5f9 !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+}
+
+.ag-theme-quartz .ag-header-row {
+  background-color: #f1f5f9 !important;
+}
+
+.ag-theme-quartz .ag-header-cell {
+  background-color: #f1f5f9 !important;
+  border-right: 1px solid #e2e8f0 !important;
+  color: #334155 !important;
+}
+
+.ag-theme-quartz .ag-cell {
+  background-color: transparent !important;
+  border-right: 1px solid #f1f5f9 !important;
+  color: #0f172a !important;
+  display: flex;
+  align-items: center;
+}
