@@ -35,6 +35,65 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_store::Builder::new().build())
         .setup(move |app| {
+            let handle = app.handle();
+
+            let about_meta = tauri::menu::AboutMetadataBuilder::new()
+                .name(Some("DynamoDB Studio"))
+                .version(Some(env!("CARGO_PKG_VERSION")))
+                .authors(Some(vec!["Francisco Ballina (@zballina)".to_string()]))
+                .comments(Some("High-performance native IDE for Amazon DynamoDB\nAuthor: Francisco Ballina\nGitHub: https://github.com/zballina/dynamodb-studio"))
+                .copyright(Some("Copyright © 2026 Francisco Ballina. MIT License."))
+                .website(Some("https://github.com/zballina/dynamodb-studio"))
+                .website_label(Some("https://github.com/zballina/dynamodb-studio"))
+                .license(Some("MIT License"))
+                .build();
+
+            if let Ok(app_submenu) = tauri::menu::Submenu::with_items(
+                handle,
+                "DynamoDB Studio",
+                true,
+                &[
+                    &tauri::menu::PredefinedMenuItem::about(handle, Some("About DynamoDB Studio"), Some(about_meta)).map_err(|e| e)?,
+                    &tauri::menu::PredefinedMenuItem::separator(handle).map_err(|e| e)?,
+                    &tauri::menu::PredefinedMenuItem::services(handle, None).map_err(|e| e)?,
+                    &tauri::menu::PredefinedMenuItem::separator(handle).map_err(|e| e)?,
+                    &tauri::menu::PredefinedMenuItem::hide(handle, None).map_err(|e| e)?,
+                    &tauri::menu::PredefinedMenuItem::hide_others(handle, None).map_err(|e| e)?,
+                    &tauri::menu::PredefinedMenuItem::show_all(handle, None).map_err(|e| e)?,
+                    &tauri::menu::PredefinedMenuItem::separator(handle).map_err(|e| e)?,
+                    &tauri::menu::PredefinedMenuItem::quit(handle, None).map_err(|e| e)?,
+                ],
+            ) {
+                let edit_submenu = tauri::menu::Submenu::with_items(
+                    handle,
+                    "Edit",
+                    true,
+                    &[
+                        &tauri::menu::PredefinedMenuItem::undo(handle, None).map_err(|e| e)?,
+                        &tauri::menu::PredefinedMenuItem::redo(handle, None).map_err(|e| e)?,
+                        &tauri::menu::PredefinedMenuItem::separator(handle).map_err(|e| e)?,
+                        &tauri::menu::PredefinedMenuItem::cut(handle, None).map_err(|e| e)?,
+                        &tauri::menu::PredefinedMenuItem::copy(handle, None).map_err(|e| e)?,
+                        &tauri::menu::PredefinedMenuItem::paste(handle, None).map_err(|e| e)?,
+                        &tauri::menu::PredefinedMenuItem::select_all(handle, None).map_err(|e| e)?,
+                    ],
+                )?;
+
+                let window_submenu = tauri::menu::Submenu::with_items(
+                    handle,
+                    "Window",
+                    true,
+                    &[
+                        &tauri::menu::PredefinedMenuItem::minimize(handle, None).map_err(|e| e)?,
+                        &tauri::menu::PredefinedMenuItem::fullscreen(handle, None).map_err(|e| e)?,
+                        &tauri::menu::PredefinedMenuItem::close_window(handle, None).map_err(|e| e)?,
+                    ],
+                )?;
+
+                let menu = tauri::menu::Menu::with_items(handle, &[&app_submenu, &edit_submenu, &window_submenu])?;
+                app.set_menu(menu)?;
+            }
+
             app.manage(table_service);
             app.manage(mutation_service);
             app.manage(query_service);

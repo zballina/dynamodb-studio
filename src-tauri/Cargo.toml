@@ -2,7 +2,10 @@
 name = "dynamodb-studio"
 version = "0.1.0"
 description = "High-performance native DynamoDB Studio IDE"
-authors = ["DynamoDB Studio Team"]
+authors = ["Francisco Ballina (@zballina)"]
+repository = "https://github.com/zballina/dynamodb-studio"
+homepage = "https://github.com/zballina/dynamodb-studio"
+license = "MIT"
 edition = "2021"
 
 [lib]

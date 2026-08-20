@@ -1,14 +1,54 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
+import { getVersion } from "@tauri-apps/api/app";
 import { useWorkspaceStore } from "../../store/useWorkspaceStore";
 import { useSettingsStore } from "../../store/useSettingsStore";
-import { Settings, X, ShieldAlert, Sun, Moon, Laptop, Info, Code } from "lucide-react";
+import {
+  Settings,
+  X,
+  ShieldAlert,
+  Sun,
+  Moon,
+  Laptop,
+  Info,
+  Code,
+  Heart,
+  ExternalLink,
+  Copy,
+  Check,
+  Database,
+  GitBranch,
+} from "lucide-react";
 import { ItemEditorMode, ScanConfirmationMode } from "../../types/settings";
 
 export const SettingsModal: React.FC = () => {
   const { activeDialog, closeDialog } = useWorkspaceStore();
-  const { settings, setTheme, setDefaultPageSize, setScanConfirmationMode, setDefaultItemEditorMode, setAutoRun } = useSettingsStore();
+  const {
+    settings,
+    setTheme,
+    setDefaultPageSize,
+    setScanConfirmationMode,
+    setDefaultItemEditorMode,
+    setAutoRun,
+  } = useSettingsStore();
+
+  const [copiedUrl, setCopiedUrl] = useState(false);
+  const [appVersion, setAppVersion] = useState("0.1.0");
+
+  useEffect(() => {
+    getVersion().then((v) => setAppVersion(v)).catch(() => {});
+  }, []);
 
   if (activeDialog !== "settings") return null;
+
+  const repoUrl = "https://github.com/zballina/dynamodb-studio";
+
+  const handleCopyRepo = async () => {
+    try {
+      await navigator.clipboard.writeText(repoUrl);
+      setCopiedUrl(true);
+      setTimeout(() => setCopiedUrl(false), 2000);
+    } catch (_) {}
+  };
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -162,6 +202,64 @@ export const SettingsModal: React.FC = () => {
                   <strong className="text-amber-400">EXPERT:</strong> Ejecuta cualquier Query o Scan inmediatamente aplicando siempre el límite de página configurado y habilita la herramienta de Administrative Full Table Scan.
                 </li>
               </ul>
+            </div>
+          </div>
+
+          {/* About & Community Section */}
+          <div className="bg-slate-950 p-4 rounded border border-slate-800 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-slate-950 shadow">
+                  <Database className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="font-bold text-slate-100 text-sm flex items-center gap-2">
+                    <span>DynamoDB Studio</span>
+                    <span className="text-[10px] font-normal px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 font-mono">
+                      v{appVersion}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-slate-400">
+                    High-performance native IDE for Amazon DynamoDB
+                  </div>
+                </div>
+              </div>
+              <div className="text-[10px] text-slate-500 font-mono bg-slate-900 px-2 py-1 rounded border border-slate-800">
+                MIT License
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
+              <div className="flex items-center gap-1.5 text-slate-400">
+                <span>Created with</span>
+                <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500 inline" />
+                <span>by</span>
+                <strong className="text-slate-200">Francisco Ballina</strong>
+                <span className="text-slate-500">(@zballina)</span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <a
+                  href={repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-amber-400 rounded border border-slate-800 transition font-medium text-xs"
+                >
+                  <GitBranch className="w-3.5 h-3.5" />
+                  <span>GitHub</span>
+                  <ExternalLink className="w-3 h-3 text-slate-500" />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handleCopyRepo}
+                  className="flex items-center gap-1 px-2 py-1 bg-slate-900 hover:bg-slate-800 text-slate-300 rounded border border-slate-800 transition"
+                  title="Copy GitHub repository URL"
+                >
+                  {copiedUrl ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
+                  <span>{copiedUrl ? "Copied!" : "Copy URL"}</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

@@ -1,7 +1,15 @@
 {
   "name": "dynamodb-studio",
-  "private": true,
+  "private": false,
   "version": "0.1.0",
+  "description": "High-performance native DynamoDB Studio IDE",
+  "author": "Francisco Ballina (@zballina)",
+  "homepage": "https://github.com/zballina/dynamodb-studio",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zballina/dynamodb-studio.git"
+  },
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
