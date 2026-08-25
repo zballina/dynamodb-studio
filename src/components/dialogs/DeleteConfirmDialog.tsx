@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useWorkspaceStore } from "../../store/useWorkspaceStore";
-import { useConnectionStore } from "../../store/useConnectionStore";
 import { useTableDataStore } from "../../store/useTableDataStore";
+import { useActiveTabData } from "../../store/useActiveTabData";
 import { useTableMetadataStore } from "../../store/useTableMetadataStore";
 import { deleteItem, batchWrite } from "../../services/tauri/mutations";
 import { DynamoItem, DynamoValue } from "../../types/dynamodb";
@@ -10,9 +10,15 @@ import { Trash2, AlertTriangle, X, Key, ArrowUpDown } from "lucide-react";
 
 export const DeleteConfirmDialog: React.FC = () => {
   const { activeDialog, dialogData, closeDialog } = useWorkspaceStore();
-  const { selectedProfile, selectedRegion } = useConnectionStore();
+  const tabData = useActiveTabData();
   const { tableMetadataMap, tables } = useTableMetadataStore();
   const { refresh, setSelectedItems } = useTableDataStore();
+
+  // Resolve profile/region from the active tab's pinned connectionId
+  const connectionId = tabData?.connectionId ?? "";
+  const colonIdx = connectionId.indexOf(":");
+  const selectedProfile = colonIdx !== -1 ? connectionId.slice(0, colonIdx) : connectionId;
+  const selectedRegion = colonIdx !== -1 ? connectionId.slice(colonIdx + 1) : "us-east-1";
 
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);

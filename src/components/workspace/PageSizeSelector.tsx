@@ -1,35 +1,72 @@
 import React from "react";
 import { useTableDataStore } from "../../store/useTableDataStore";
+import { useActiveTabData } from "../../store/useActiveTabData";
 import {
   ChevronLeft,
   ChevronRight,
   Zap,
   Clock,
   FileSpreadsheet,
+  Database,
 } from "lucide-react";
 import { formatNumber } from "../../utils/formatting";
 
 export const PageSizeSelector: React.FC = () => {
+  const tabData = useActiveTabData();
+  const { setPageSize, nextPage, previousPage } = useTableDataStore();
+
+  if (!tabData) return null;
+
   const {
+    tableName,
+    connectionId,
     pageSize,
-    setPageSize,
     count,
     scannedCount,
     consumedCapacity,
     executionTimeMs,
     currentPageIndex,
     hasMorePages,
-    nextPage,
-    previousPage,
     isExecuting,
-  } = useTableDataStore();
+  } = tabData;
+
+  const colonIdx = (connectionId || "").indexOf(":");
+  const profile = colonIdx !== -1 ? connectionId.slice(0, colonIdx) : connectionId;
+  const region = colonIdx !== -1 ? connectionId.slice(colonIdx + 1) : "us-east-1";
 
   const pageSizes = [10, 20, 50, 100, 250, 500];
 
   return (
     <div className="h-10 bg-slate-950 border-t border-slate-800 px-3 flex items-center justify-between text-xs select-none">
-      {/* Left: Metrics */}
-      <div className="flex items-center gap-4 text-slate-400">
+      {/* Left: Table Connection Badge & Metrics */}
+      <div className="flex items-center gap-3 text-slate-400">
+        {/* Table & Connection Tag */}
+        <div
+          className="flex items-center gap-2 px-2.5 py-0.5 bg-slate-900 border border-slate-800 rounded font-mono text-[11px]"
+          title={`Target Table: ${tableName} | AWS Profile: ${profile} | Region: ${region}`}
+        >
+          <div className="flex items-center gap-1 text-slate-100 font-semibold">
+            <Database className="w-3 h-3 text-amber-500 shrink-0" />
+            <span>{tableName}</span>
+          </div>
+
+          <span className="text-slate-700 font-sans">|</span>
+
+          <div className="flex items-center gap-1 text-amber-400 font-medium">
+            <span className="text-slate-500 font-sans text-[10px]">Account:</span>
+            <span>{profile}</span>
+          </div>
+
+          <span className="text-slate-700 font-sans">|</span>
+
+          <div className="flex items-center gap-1 text-sky-400 font-medium">
+            <span className="text-slate-500 font-sans text-[10px]">Region:</span>
+            <span>{region}</span>
+          </div>
+        </div>
+
+        <div className="h-4 w-px bg-slate-800" />
+
         <div className="flex items-center gap-1.5 font-medium text-slate-200">
           <FileSpreadsheet className="w-3.5 h-3.5 text-amber-500" />
           <span>

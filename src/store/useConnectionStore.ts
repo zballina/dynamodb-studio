@@ -2,7 +2,6 @@ import { create } from "zustand";
 import { AwsProfileInfo, ConnectionStatus } from "../types/connection";
 import { listProfiles, testConnection } from "../services/tauri/auth";
 import { useTableMetadataStore } from "./useTableMetadataStore";
-import { useWorkspaceStore } from "./useWorkspaceStore";
 
 interface ConnectionState {
   profiles: AwsProfileInfo[];
@@ -86,9 +85,10 @@ export const useConnectionStore = create<ConnectionState>((set, get) => ({
   },
 
   setSelectedProfile: (profile: string) => {
-    // Immediately clear previous table list and close open tabs
+    // Clear previous table list (sidebar refreshes for the new connection).
+    // Tabs are NOT closed — each tab is pinned to its own connectionId and
+    // keeps working independently against its original connection.
     useTableMetadataStore.getState().clearTables();
-    useWorkspaceStore.getState().closeAllTabs();
 
     const p = get().profiles.find((x) => x.name === profile);
     const reg = p?.region || get().selectedRegion;
@@ -103,9 +103,9 @@ export const useConnectionStore = create<ConnectionState>((set, get) => ({
   },
 
   setSelectedRegion: (region: string) => {
-    // Immediately clear previous table list and close open tabs
+    // Clear previous table list (sidebar refreshes for the new connection).
+    // Tabs are NOT closed — each tab keeps working against its original connection.
     useTableMetadataStore.getState().clearTables();
-    useWorkspaceStore.getState().closeAllTabs();
 
     try {
       localStorage.setItem(LAST_REGION_KEY, region);

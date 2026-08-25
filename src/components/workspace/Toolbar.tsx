@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useWorkspaceStore } from "../../store/useWorkspaceStore";
 import { useTableDataStore } from "../../store/useTableDataStore";
+import { useActiveTabData } from "../../store/useActiveTabData";
 import { useSettingsStore } from "../../store/useSettingsStore";
 import { dynamoItemToPlain, dynamoItemToAwsJson } from "../../utils/dynamodb";
 import {
@@ -21,13 +22,20 @@ import {
 
 export const Toolbar: React.FC = () => {
   const { openDialog } = useWorkspaceStore();
-  const { currentTable, refresh, isExecuting, selectedItems } = useTableDataStore();
+
+  const { refresh } = useTableDataStore();
+  const tabData = useActiveTabData();
   const { settings } = useSettingsStore();
 
   const [showCopyMenu, setShowCopyMenu] = useState(false);
   const [copyToast, setCopyToast] = useState<string | null>(null);
 
-  if (!currentTable) return null;
+  // Guard: nothing to render if no active tab has been initialized
+  if (!tabData) return null;
+
+  const { tableName, isExecuting, selectedItems } = tabData;
+
+  if (!tableName) return null;
 
   const hasSingleSelection = selectedItems.length === 1;
   const hasSelection = selectedItems.length > 0;
@@ -75,7 +83,7 @@ export const Toolbar: React.FC = () => {
       <div className="flex items-center gap-2">
         {/* Create */}
         <button
-          onClick={() => openDialog("mutation", { mode: "create", tableName: currentTable })}
+          onClick={() => openDialog("mutation", { mode: "create", tableName })}
           className="flex items-center gap-1.5 px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded shadow transition"
         >
           <Plus className="w-3.5 h-3.5" />
@@ -86,7 +94,7 @@ export const Toolbar: React.FC = () => {
         <button
           onClick={() => {
             if (hasSingleSelection) {
-              openDialog("mutation", { mode: "edit", tableName: currentTable, item: selectedItems[0] });
+              openDialog("mutation", { mode: "edit", tableName, item: selectedItems[0] });
             }
           }}
           disabled={!hasSingleSelection}
@@ -144,7 +152,7 @@ export const Toolbar: React.FC = () => {
         <button
           onClick={() => {
             if (hasSingleSelection) {
-              openDialog("mutation", { mode: "create", tableName: currentTable, item: selectedItems[0] });
+              openDialog("mutation", { mode: "create", tableName, item: selectedItems[0] });
             }
           }}
           disabled={!hasSingleSelection}
@@ -159,7 +167,7 @@ export const Toolbar: React.FC = () => {
         <button
           onClick={() => {
             if (hasSelection) {
-              openDialog("deleteConfirm", { tableName: currentTable, items: selectedItems });
+              openDialog("deleteConfirm", { tableName, items: selectedItems });
             }
           }}
           disabled={!hasSelection}
@@ -186,7 +194,7 @@ export const Toolbar: React.FC = () => {
         {/* Full Table Scan - ONLY visible in EXPERT mode */}
         {isExpertMode && (
           <button
-            onClick={() => openDialog("fullScanConfirm", { tableName: currentTable })}
+            onClick={() => openDialog("fullScanConfirm", { tableName })}
             className="flex items-center gap-1.5 px-2.5 py-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded transition"
             title="Administrative Full Table Scan (Expert Mode only)"
           >
@@ -199,7 +207,7 @@ export const Toolbar: React.FC = () => {
       {/* Right: Import / Export & Cookbook */}
       <div className="flex items-center gap-2">
         <button
-          onClick={() => openDialog("import", { tableName: currentTable })}
+          onClick={() => openDialog("import", { tableName })}
           className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 rounded transition"
         >
           <Upload className="w-3.5 h-3.5 text-sky-400" />
@@ -207,7 +215,7 @@ export const Toolbar: React.FC = () => {
         </button>
 
         <button
-          onClick={() => openDialog("export", { tableName: currentTable })}
+          onClick={() => openDialog("export", { tableName })}
           className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 rounded transition"
         >
           <Download className="w-3.5 h-3.5 text-emerald-400" />
@@ -215,7 +223,7 @@ export const Toolbar: React.FC = () => {
         </button>
 
         <button
-          onClick={() => openDialog("cookbook", { tableName: currentTable })}
+          onClick={() => openDialog("cookbook", { tableName })}
           className="flex items-center gap-1.5 px-2.5 py-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded transition"
         >
           <Sparkles className="w-3.5 h-3.5 text-amber-400" />

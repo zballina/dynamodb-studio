@@ -139,11 +139,13 @@ export const Sidebar: React.FC = () => {
           </div>
         ) : (
           filteredTables.map((t) => {
-            const isActive = activeTabId === `table:${t.name}`;
+            const connectionId = `${selectedProfile}:${selectedRegion}`;
+            const tabId = `table:${t.name}:${connectionId}`;
+            const isActive = activeTabId === tabId;
             return (
               <div
                 key={t.name}
-                onClick={() => openTableTab(t.name)}
+                onClick={() => openTableTab(t.name, connectionId)}
                 title={t.name}
                 className={`group flex flex-col p-2 rounded-md cursor-pointer transition border ${
                   isActive

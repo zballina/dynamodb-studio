@@ -1,10 +1,12 @@
 import { create } from "zustand";
 
 export interface WorkspaceTab {
-  id: string; // e.g. "table:users"
+  id: string;           // e.g. "table:users"
   title: string;
   tableName: string;
-  view: "data" | "inspector" | "json";
+  connectionId: string; // "profile:region" — pinned at tab open time
+  view: "data" | "inspector";   // top-level view mode
+  dataView: "table" | "json";  // sub-view within "data" mode
 }
 
 interface WorkspaceState {
@@ -28,11 +30,12 @@ interface WorkspaceState {
     | null;
   dialogData: any;
 
-  openTableTab: (tableName: string) => void;
+  openTableTab: (tableName: string, connectionId: string) => void;
   closeTab: (tabId: string) => void;
   closeAllTabs: () => void;
   setActiveTabId: (tabId: string) => void;
-  setTabView: (tabId: string, view: "data" | "inspector" | "json") => void;
+  setTabView: (tabId: string, view: "data" | "inspector") => void;
+  setDataView: (tabId: string, dataView: "table" | "json") => void;
   toggleSidebar: () => void;
   setSidebarWidth: (width: number) => void;
   toggleRightInspector: () => void;
@@ -51,16 +54,18 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   activeDialog: null,
   dialogData: null,
 
-  openTableTab: (tableName: string) => {
-    const tabId = `table:${tableName}`;
+  openTableTab: (tableName: string, connectionId: string) => {
+    const tabId = `table:${tableName}:${connectionId}`;
     const existing = get().tabs.find((t) => t.id === tabId);
 
     if (!existing) {
       const newTab: WorkspaceTab = {
         id: tabId,
-        title: tableName,
+        title: `${tableName} [${connectionId}]`,
         tableName,
+        connectionId,
         view: "data",
+        dataView: "table",
       };
       set({
         tabs: [...get().tabs, newTab],
@@ -90,9 +95,15 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     set({ activeTabId: tabId });
   },
 
-  setTabView: (tabId: string, view: "data" | "inspector" | "json") => {
+  setTabView: (tabId: string, view: "data" | "inspector") => {
     set({
       tabs: get().tabs.map((t) => (t.id === tabId ? { ...t, view } : t)),
+    });
+  },
+
+  setDataView: (tabId: string, dataView: "table" | "json") => {
+    set({
+      tabs: get().tabs.map((t) => (t.id === tabId ? { ...t, dataView } : t)),
     });
   },
 

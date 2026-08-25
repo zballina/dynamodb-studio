@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { useTableDataStore } from "../../store/useTableDataStore";
+import { useActiveTabData } from "../../store/useActiveTabData";
 import { useTableMetadataStore } from "../../store/useTableMetadataStore";
-import { useConnectionStore } from "../../store/useConnectionStore";
+import { useWorkspaceStore } from "../../store/useWorkspaceStore";
 import {
   Search,
   Play,
@@ -10,32 +11,29 @@ import {
   Sparkles,
   Key,
   FunctionSquare,
+  Table2,
+  Code,
 } from "lucide-react";
 
 export const SmartFilterBar: React.FC = () => {
-  const {
-    currentTable,
-    expression,
-    setExpression,
-    selectedIndex,
-    setSelectedIndex,
-    plan,
-    isExecuting,
-    executeFirstPage,
-    items,
-  } = useTableDataStore();
-
+  const tabData = useActiveTabData();
+  const { setExpression, setSelectedIndex, executeFirstPage } = useTableDataStore();
   const { tableMetadataMap, tables } = useTableMetadataStore();
-  const { selectedProfile, selectedRegion } = useConnectionStore();
+  const { activeTabId, tabs, setDataView } = useWorkspaceStore();
 
   const [showPlanDetails, setShowPlanDetails] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
 
-  const cacheKey = `${selectedProfile}:${selectedRegion}:${currentTable}`;
-  const metadata = currentTable ? tableMetadataMap[cacheKey] : null;
-  const tableSummary = tables.find((t) => t.name === currentTable);
+  const activeTab = tabs.find((t) => t.id === activeTabId);
+
+  // Build cache key from the tab's pinned connectionId
+  const cacheKey = tabData
+    ? `${tabData.connectionId.split(":")[0]}:${tabData.connectionId.slice(tabData.connectionId.indexOf(":") + 1)}:${tabData.tableName}`
+    : null;
+  const metadata = cacheKey ? tableMetadataMap[cacheKey] : null;
+  const tableSummary = tabData ? tables.find((t) => t.name === tabData.tableName) : null;
 
   const pkName = metadata?.partition_key || tableSummary?.partition_key;
   const skName = metadata?.sort_key || tableSummary?.sort_key;
@@ -49,17 +47,16 @@ export const SmartFilterBar: React.FC = () => {
       set.add(g.partition_key);
       if (g.sort_key) set.add(g.sort_key);
     });
-    items.forEach((item) => {
+    tabData?.items.forEach((item) => {
       Object.keys(item).forEach((k) => set.add(k));
     });
     return Array.from(set);
-  }, [pkName, skName, metadata, items]);
+  }, [pkName, skName, metadata, tabData?.items]);
 
   // Dynamic filter suggestions
   const suggestions = useMemo(() => {
     const list: { label: string; insertText: string; type: "attribute" | "function" | "keyword"; desc: string }[] = [];
 
-    // Attributes
     attributeNames.forEach((attr) => {
       const isPk = attr === pkName;
       const isSk = attr === skName;
@@ -71,7 +68,6 @@ export const SmartFilterBar: React.FC = () => {
       });
     });
 
-    // Functions
     list.push(
       { label: "begins_with(attr, 'prefix')", insertText: "begins_with(", type: "function", desc: "Sort key or string prefix condition" },
       { label: "contains(attr, 'value')", insertText: "contains(", type: "function", desc: "Checks substring or set element" },
@@ -99,7 +95,9 @@ export const SmartFilterBar: React.FC = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  if (!currentTable) return null;
+  if (!tabData || !activeTab) return null;
+
+  const { expression, selectedIndex, plan, isExecuting } = tabData;
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -115,12 +113,47 @@ export const SmartFilterBar: React.FC = () => {
     const updated = expression.trim() ? `${expression.trim()} ${insertText}` : insertText;
     setExpression(updated);
     setShowSuggestions(false);
-    inputRef.current?.focus();
+    requestAnimationFrame(() => {
+      if (inputRef.current) {
+        inputRef.current.focus();
+        const len = inputRef.current.value.length;
+        inputRef.current.setSelectionRange(len, len);
+      }
+    });
   };
 
   return (
     <div className="bg-slate-900/90 border-b border-slate-800 p-2.5 space-y-2 text-xs select-none relative">
       <div className="flex items-center gap-2">
+
+        {/* Data sub-view switcher: Table | JSON */}
+        <div className="flex items-center gap-0.5 bg-slate-950 border border-slate-800 rounded p-0.5 shrink-0">
+          <button
+            onClick={() => setDataView(activeTab.id, "table")}
+            className={`flex items-center gap-1 px-2 py-0.5 rounded transition text-[11px] ${
+              activeTab.dataView === "table"
+                ? "bg-amber-500/20 text-amber-300 font-medium"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+            title="Table grid view"
+          >
+            <Table2 className="w-3 h-3" />
+            <span>Table</span>
+          </button>
+          <button
+            onClick={() => setDataView(activeTab.id, "json")}
+            className={`flex items-center gap-1 px-2 py-0.5 rounded transition text-[11px] ${
+              activeTab.dataView === "json"
+                ? "bg-amber-500/20 text-amber-300 font-medium"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+            title="Raw JSON view"
+          >
+            <Code className="w-3 h-3" />
+            <span>JSON</span>
+          </button>
+        </div>
+
         {/* Index Selector */}
         <div className="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded px-2 py-1 text-slate-300">
           <Layers className="w-3.5 h-3.5 text-amber-500 shrink-0" />
@@ -145,7 +178,7 @@ export const SmartFilterBar: React.FC = () => {
           </select>
         </div>
 
-        {/* Smart Expression Input with Autocomplete Protection */}
+        {/* Smart Expression Input with Autocomplete */}
         <div className="flex-1 relative">
           <div className="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded px-3 py-1.5 focus-within:border-amber-500/70 focus-within:ring-1 focus-within:ring-amber-500/30 transition">
             <Search className="w-3.5 h-3.5 text-slate-500 shrink-0" />
@@ -188,7 +221,10 @@ export const SmartFilterBar: React.FC = () => {
                 {suggestions.map((item, idx) => (
                   <div
                     key={idx}
-                    onMouseDown={() => handleSelectSuggestion(item.insertText)}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      handleSelectSuggestion(item.insertText);
+                    }}
                     className="flex items-center justify-between px-2.5 py-1.5 rounded hover:bg-amber-500/10 hover:text-amber-200 cursor-pointer transition text-slate-300"
                   >
                     <div className="flex items-center gap-2 font-mono">

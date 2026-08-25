@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useTableDataStore } from "../../store/useTableDataStore";
-import { useConnectionStore } from "../../store/useConnectionStore";
+import { useActiveTabData } from "../../store/useActiveTabData";
 import { dynamoItemToPlain, plainItemToDynamoItem } from "../../utils/dynamodb";
 import { putItem } from "../../services/tauri/mutations";
 import { JsonCodeEditor } from "../common/JsonCodeEditor";
@@ -8,13 +8,21 @@ import { ErrorBoundary } from "../common/ErrorBoundary";
 import { Save, AlertCircle, CheckCircle2 } from "lucide-react";
 
 export const JsonEditor: React.FC = () => {
-  const { items, currentTable, refresh } = useTableDataStore();
-  const { selectedProfile, selectedRegion } = useConnectionStore();
+  const tabData = useActiveTabData();
+  const { refresh } = useTableDataStore();
 
   const [jsonText, setJsonText] = useState("[]");
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+
+  const items = tabData?.items ?? [];
+  const tableName = tabData?.tableName ?? null;
+  // Use the tab's pinned connectionId to resolve profile and region
+  const connectionId = tabData?.connectionId ?? "";
+  const colonIdx = connectionId.indexOf(":");
+  const selectedProfile = colonIdx !== -1 ? connectionId.slice(0, colonIdx) : connectionId;
+  const selectedRegion = colonIdx !== -1 ? connectionId.slice(colonIdx + 1) : "us-east-1";
 
   useEffect(() => {
     try {
@@ -26,7 +34,7 @@ export const JsonEditor: React.FC = () => {
   }, [items]);
 
   const handleSave = async () => {
-    if (!currentTable) return;
+    if (!tableName) return;
 
     setIsSaving(true);
     setError(null);
@@ -40,7 +48,7 @@ export const JsonEditor: React.FC = () => {
 
       for (const itemObj of parsed) {
         const dynamoItem = plainItemToDynamoItem(itemObj);
-        await putItem(selectedProfile, selectedRegion, currentTable, dynamoItem);
+        await putItem(selectedProfile, selectedRegion, tableName, dynamoItem);
       }
 
       setSuccess(true);
@@ -63,8 +71,8 @@ export const JsonEditor: React.FC = () => {
 
         <button
           onClick={handleSave}
-          disabled={isSaving}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded font-bold transition text-xs shadow"
+          disabled={isSaving || !tableName}
+          className="flex items-center gap-1.5 px-3.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded font-bold transition text-xs shadow disabled:opacity-50"
         >
           <Save className="w-3.5 h-3.5" />
           <span>{isSaving ? "Saving..." : "Save Changes"}</span>

@@ -1,20 +1,25 @@
 import React from "react";
 import { useWorkspaceStore } from "../../store/useWorkspaceStore";
 import { useTableDataStore } from "../../store/useTableDataStore";
+import { useActiveTabData } from "../../store/useActiveTabData";
 import { useTableMetadataStore } from "../../store/useTableMetadataStore";
-import { useConnectionStore } from "../../store/useConnectionStore";
 import { X, Sparkles, ArrowRight } from "lucide-react";
 
 export const QueryCookbookModal: React.FC = () => {
   const { activeDialog, closeDialog } = useWorkspaceStore();
-  const { currentTable, setExpression } = useTableDataStore();
+  const { setExpression } = useTableDataStore();
+  const tabData = useActiveTabData();
   const { tableMetadataMap } = useTableMetadataStore();
-  const { selectedProfile, selectedRegion } = useConnectionStore();
 
   if (activeDialog !== "cookbook") return null;
 
-  const cacheKey = `${selectedProfile}:${selectedRegion}:${currentTable}`;
-  const metadata = currentTable ? tableMetadataMap[cacheKey] : null;
+  const currentTable = tabData?.tableName ?? null;
+  const connectionId = tabData?.connectionId ?? "";
+  const colonIdx = connectionId.indexOf(":");
+  const profile = colonIdx !== -1 ? connectionId.slice(0, colonIdx) : connectionId;
+  const region = colonIdx !== -1 ? connectionId.slice(colonIdx + 1) : "us-east-1";
+  const cacheKey = currentTable ? `${profile}:${region}:${currentTable}` : null;
+  const metadata = cacheKey ? tableMetadataMap[cacheKey] : null;
 
   const pk = metadata?.partition_key || "id";
   const sk = metadata?.sort_key || "created_at";

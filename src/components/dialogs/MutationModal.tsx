@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useWorkspaceStore } from "../../store/useWorkspaceStore";
-import { useConnectionStore } from "../../store/useConnectionStore";
 import { useTableDataStore } from "../../store/useTableDataStore";
+import { useActiveTabData } from "../../store/useActiveTabData";
 import { useTableMetadataStore } from "../../store/useTableMetadataStore";
 import { useSettingsStore } from "../../store/useSettingsStore";
 import { putItem } from "../../services/tauri/mutations";
@@ -25,10 +25,16 @@ interface AttributeRow {
 
 export const MutationModal: React.FC = () => {
   const { activeDialog, dialogData, closeDialog } = useWorkspaceStore();
-  const { selectedProfile, selectedRegion } = useConnectionStore();
+  const tabData = useActiveTabData();
   const { refresh } = useTableDataStore();
   const { tableMetadataMap, tables } = useTableMetadataStore();
   const { settings } = useSettingsStore();
+
+  // Derive profile/region from the active tab's pinned connectionId
+  const connectionId = tabData?.connectionId ?? "";
+  const colonIdx = connectionId.indexOf(":");
+  const selectedProfile = colonIdx !== -1 ? connectionId.slice(0, colonIdx) : connectionId;
+  const selectedRegion = colonIdx !== -1 ? connectionId.slice(colonIdx + 1) : "us-east-1";
 
   const [activeTab, setActiveTab] = useState<ItemEditorMode>(settings.defaultItemEditorMode || "json");
   const [standardJsonText, setStandardJsonText] = useState("{}");

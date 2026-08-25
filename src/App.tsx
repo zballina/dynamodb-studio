@@ -27,7 +27,7 @@ import { Database, Sparkles } from "lucide-react";
 
 export const App: React.FC = () => {
   const { tabs, activeTabId, sidebarOpen, rightInspectorOpen, bottomOperationsOpen, openDialog } = useWorkspaceStore();
-  const { currentTable, setTable } = useTableDataStore();
+  const { initTab, destroyTab } = useTableDataStore();
   const { initListeners } = useOperationStore();
   const { applyTheme, settings } = useSettingsStore();
 
@@ -48,16 +48,58 @@ export const App: React.FC = () => {
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, [settings.theme]);
 
-  // Sync workspace tab change to tableDataStore
-  useEffect(() => {
-    if (activeTab?.tableName && activeTab.tableName !== currentTable) {
-      setTable(activeTab.tableName);
-    }
-  }, [activeTab?.tableName]);
-
+  // Initialize event listeners on mount
   useEffect(() => {
     initListeners();
   }, []);
+
+  // Disable default browser context menu globally so only app custom context menus appear
+  useEffect(() => {
+    const handleContextMenu = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable ||
+          target.closest(".monaco-editor"))
+      ) {
+        return; // Allow native context menu inside text inputs/Monaco editor
+      }
+      e.preventDefault();
+    };
+    document.addEventListener("contextmenu", handleContextMenu);
+    return () => document.removeEventListener("contextmenu", handleContextMenu);
+  }, []);
+
+  // When a new tab is opened, initialize its isolated per-tab data state.
+  // We track which tabIds have been initialized to avoid re-running on re-renders.
+  const initializedTabsRef = React.useRef(new Set<string>());
+
+  useEffect(() => {
+    for (const tab of tabs) {
+      if (!initializedTabsRef.current.has(tab.id)) {
+        initializedTabsRef.current.add(tab.id);
+        initTab(tab.id, tab.tableName, tab.connectionId);
+      }
+    }
+  }, [tabs]);
+
+  // When a tab is closed, clean up its data state from the store.
+  const prevTabIdsRef = React.useRef(new Set<string>());
+  useEffect(() => {
+    const currentIds = new Set(tabs.map((t) => t.id));
+
+    // Find tabs that were in prev but are no longer in current → closed
+    for (const id of prevTabIdsRef.current) {
+      if (!currentIds.has(id)) {
+        destroyTab(id);
+        initializedTabsRef.current.delete(id);
+      }
+    }
+
+    prevTabIdsRef.current = currentIds;
+  }, [tabs]);
 
   return (
     <ErrorBoundary fallbackTitle="DynamoDB Studio encountered an error">
@@ -76,16 +118,26 @@ export const App: React.FC = () => {
 
             {activeTab ? (
               <div className="flex-1 flex flex-col min-h-0">
+                {/* Toolbar is always visible for any view mode */}
                 <Toolbar />
 
                 {activeTab.view === "data" && (
                   <>
+                    {/* SmartFilterBar contains the Table/JSON sub-view switcher */}
                     <SmartFilterBar />
+
                     <div className="flex-1 min-h-0 relative">
-                      <ErrorBoundary fallbackTitle="Could not load table data grid">
-                        <DataGrid />
-                      </ErrorBoundary>
+                      {activeTab.dataView === "table" ? (
+                        <ErrorBoundary fallbackTitle="Could not load table data grid">
+                          <DataGrid />
+                        </ErrorBoundary>
+                      ) : (
+                        <ErrorBoundary fallbackTitle="Could not load JSON editor">
+                          <JsonEditor />
+                        </ErrorBoundary>
+                      )}
                     </div>
+
                     <PageSizeSelector />
                   </>
                 )}
@@ -93,12 +145,6 @@ export const App: React.FC = () => {
                 {activeTab.view === "inspector" && (
                   <ErrorBoundary fallbackTitle="Could not load table inspector">
                     <TableInspectorView />
-                  </ErrorBoundary>
-                )}
-
-                {activeTab.view === "json" && (
-                  <ErrorBoundary fallbackTitle="Could not load JSON editor">
-                    <JsonEditor />
                   </ErrorBoundary>
                 )}
               </div>

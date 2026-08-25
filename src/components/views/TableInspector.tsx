@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { useTableDataStore } from "../../store/useTableDataStore";
+import { useActiveTabData } from "../../store/useActiveTabData";
 import { useTableMetadataStore } from "../../store/useTableMetadataStore";
-import { useConnectionStore } from "../../store/useConnectionStore";
 import { useWorkspaceStore } from "../../store/useWorkspaceStore";
 import { TableMetadata } from "../../types/dynamodb";
 import {
@@ -56,10 +55,16 @@ import { formatBytes, formatNumber } from "../../utils/formatting";
 type InspectorTab = "overview" | "capacity" | "indexes" | "backups" | "exports" | "streams" | "danger";
 
 export const TableInspectorView: React.FC = () => {
-  const { currentTable } = useTableDataStore();
+  const tabData = useActiveTabData();
   const { fetchMetadata, isLoadingMetadata } = useTableMetadataStore();
-  const { selectedProfile, selectedRegion } = useConnectionStore();
   const { openDialog } = useWorkspaceStore();
+
+  // Derive table name and connection details from the active tab's pinned connectionId
+  const currentTable = tabData?.tableName ?? null;
+  const connectionId = tabData?.connectionId ?? "";
+  const colonIdx = connectionId.indexOf(":");
+  const selectedProfile = colonIdx !== -1 ? connectionId.slice(0, colonIdx) : connectionId;
+  const selectedRegion = colonIdx !== -1 ? connectionId.slice(colonIdx + 1) : "us-east-1";
 
   const [metadata, setMetadata] = useState<TableMetadata | null>(null);
   const [activeTab, setActiveTab] = useState<InspectorTab>("overview");
